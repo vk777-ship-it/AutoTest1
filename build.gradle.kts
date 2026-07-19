@@ -13,7 +13,9 @@ dependencies {
     testImplementation(platform("org.junit:junit-bom:5.10.0"))
     testImplementation("org.junit.jupiter:junit-jupiter")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
-    implementation("org.seleniumhq.selenium:selenium-java:4.43.0")
+
+    // Исправленный адрес с новой версией
+    implementation("org.seleniumhq.selenium:selenium-java:4.45.0")
 }
 
 tasks.test {

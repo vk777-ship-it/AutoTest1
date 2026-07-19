@@ -5,6 +5,8 @@ import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.chrome.ChromeDriver;
+import org.openqa.selenium.chrome.ChromeOptions;
+
 
 import java.time.Duration;
 
@@ -14,13 +16,20 @@ public class LoginTests {
 
     @BeforeEach
     void setUp() {
-        // Ініціалізація ChromeDriver (Selenium 4 автоматично завантажує бінарник драйвера)
-        driver = new ChromeDriver();
+        ChromeOptions options = new ChromeOptions();
 
-        // Налаштування таймауту очікування елементів (Implicit Wait)
+        // 1. Указываем Selenium скачать и запустить изолированный стабильный Chrome для тестов
+        options.setBrowserVersion("stable");
+
+        // 2. Добавляем базовые аргументы стабильности
+        options.addArguments("--remote-allow-origins=*");
+        options.addArguments("--no-sandbox");
+        options.addArguments("--disable-dev-shm-usage");
+
+        driver = new ChromeDriver(options);
+
+        // 3. Стандартные настройки проекта[cite: 2]
         driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(10));
-
-        // Максимізуємо вікно браузера
         driver.manage().window().maximize();
     }
 
@@ -47,6 +56,7 @@ public class LoginTests {
         WebElement productContainer = driver.findElement(By.id("inventory_container"));
         Assertions.assertTrue(productContainer.isDisplayed(), "Контейнер з продуктами не відображається");
     }
+
 
     @AfterEach
     void tearDown() {
