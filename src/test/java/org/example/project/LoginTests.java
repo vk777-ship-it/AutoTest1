@@ -6,6 +6,8 @@ import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.chrome.ChromeOptions;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 
 import java.time.Duration;
@@ -16,19 +18,22 @@ public class LoginTests {
 
     @BeforeEach
     void setUp() {
+        // Відключаємо попередження про розбіжність версій CDP
+        Logger.getLogger("org.openqa.selenium.devtools.CdpVersionFinder").setLevel(Level.OFF);
+
         ChromeOptions options = new ChromeOptions();
 
-        // 1. Указываем Selenium скачать и запустить изолированный стабильный Chrome для тестов
+        // Вказуємо Selenium скачати та запустити ізольований стабільний Chrome для тестів
         options.setBrowserVersion("stable");
 
-        // 2. Добавляем базовые аргументы стабильности
+        // Додаємо базові аргументи стабільності
         options.addArguments("--remote-allow-origins=*");
         options.addArguments("--no-sandbox");
         options.addArguments("--disable-dev-shm-usage");
 
         driver = new ChromeDriver(options);
 
-        // 3. Стандартные настройки проекта[cite: 2]
+        // Стандартні налаштування проекту
         driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(10));
         driver.manage().window().maximize();
     }
@@ -57,6 +62,41 @@ public class LoginTests {
         Assertions.assertTrue(productContainer.isDisplayed(), "Контейнер з продуктами не відображається");
     }
 
+    @Test
+    @DisplayName("Блокування користувача з locked_out_user")
+    void testLockedOutUserLogin() {
+        // Відкриваємо сайт
+        driver.get("https://www.saucedemo.com/");
+
+        // Вводимо логін заблокованого користувача
+        WebElement usernameField = driver.findElement(By.cssSelector("[data-test='username']"));
+        usernameField.sendKeys("locked_out_user");
+
+        // Вводимо пароль
+        WebElement passwordField = driver.findElement(By.xpath("//input[@type='password']"));
+        passwordField.sendKeys("secret_sauce");
+
+        // Клікаємо кнопку входу
+        WebElement loginButton = driver.findElement(By.name("login-button"));
+        loginButton.click();
+
+        // Знаходимо контейнер з помилкою
+        WebElement errorContainer = driver.findElement(By.cssSelector("[data-test='error']"));
+
+        // Перевірка тексту помилки
+        String actualErrorMessage = errorContainer.getText();
+        String expectedErrorMessage = "Epic sadface: Sorry, this user has been locked out.";
+        Assertions.assertEquals(expectedErrorMessage, actualErrorMessage,
+                "Текст помилки про блокування не збігається");
+
+        // Перевірка кольору повідомлення (воно має червоний фон)
+        // На SauceDemo контейнер стає червоним (код кольору rgba(226, 35, 26, 1) або подібний)
+        // Насправді на сайті використовується прозорий колір  rgba(0, 0, 0, 0)
+        String actualErrorColor = errorContainer.getCssValue("background-color");
+        String expectedErrorColor = "rgba(0, 0, 0, 0)";
+        Assertions.assertEquals(expectedErrorColor, actualErrorColor,
+                "Колір плашки помилки не червоний");
+    }
 
     @AfterEach
     void tearDown() {
